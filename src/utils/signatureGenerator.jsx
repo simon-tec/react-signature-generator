@@ -30,9 +30,17 @@ const getPngIcon = (network, hexColor) => {
 };
 
 const normalizeUrl = (url) => {
-  const trimmed = (url || '').trim();
+  const trimmed = (url ? url : '').trim();
   if (!trimmed) return '';
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.startsWith('http://') ||
+    lower.startsWith('https://') ||
+    lower.startsWith('mailto:') ||
+    lower.startsWith('tel:')
+  ) {
+    return trimmed;
+  }
   return `https://${trimmed}`;
 };
 
@@ -87,12 +95,20 @@ export const generateHTML = (data) => {
   const cleanPhone = safePhone.replace(/[^\d+]/g, '');
   const cleanMobile = safeMobile.replace(/[^\d+]/g, '');
 
-  // Dark Mode Resilience Injection
+  // Dark Mode & Auto-Link Resilience Injection
   const darkModeStyles = `
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <style>
   :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  a[x-apple-data-detectors], #MessageViewBody a, u + #body a {
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: inherit !important;
+    font-family: inherit !important;
+    font-weight: inherit !important;
+    line-height: inherit !important;
+  }
 </style>
 `;
 
@@ -187,7 +203,7 @@ export const generateHTML = (data) => {
 
   // --- FOOTERS LOGIC ---
   const disclaimerHtml = showDisclaimer && safeDisclaimer ? `
-    <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px; border-collapse: collapse; width: 100%; max-width: 520px;">
+    <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px; border-collapse: collapse; width: 100%; max-width: 540px;">
       <tr>
         <td style="font-family: ${currentFontStack}; font-size: ${disclaimerSize}px; color: #94a3b8; line-height: 1.4; text-align: justify; border-top: 1px solid #e2e8f0; padding-top: 10px;">
           ${safeDisclaimer}
@@ -196,7 +212,7 @@ export const generateHTML = (data) => {
     </table>` : '';
 
   const tipHtml = showTip && safeTip ? `
-    <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 10px; border-collapse: collapse; width: 100%; max-width: 520px;">
+    <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 10px; border-collapse: collapse; width: 100%; max-width: 540px;">
       <tr>
         <td style="font-family: ${currentFontStack}; font-size: ${tinySize}px; color: #64748b; line-height: 1.4; font-style: italic;">
           ${safeTip}
@@ -229,46 +245,50 @@ export const generateHTML = (data) => {
       ${cleanTag2}
     </div>` : '';
 
-  // --- CONTACT DETAILS LOGIC ---
+  // --- CONTACT DETAILS LOGIC (TWO-COLUMN TABLE CELLS FOR OUTLOOK FOR MAC COMPATIBILITY) ---
+  const labelCellStyle = `width: 22px; padding-bottom: 3px; padding-right: 4px; font-family: ${currentFontStack}; font-size: ${contactSize}px; font-weight: 700; color: ${accentColor}; white-space: nowrap; vertical-align: top;`;
+  const valueCellStyle = `padding-bottom: 3px; font-family: ${currentFontStack}; font-size: ${contactSize}px; color: ${secondaryColor}; vertical-align: top;`;
+
   const phoneRowHtml = safePhone ? `
       <tr>
-        <td style="padding-bottom: 3px; font-family: ${currentFontStack};">
-          <strong style="color: ${accentColor}; display: inline-block; width: 16px;">P:</strong> <a href="tel:${cleanPhone}" style="color: ${secondaryColor}; text-decoration: none;">${safePhone}</a>
-        </td>
+        <td valign="top" width="22" style="${labelCellStyle}">P:</td>
+        <td valign="top" style="${valueCellStyle}"><a href="tel:${cleanPhone}" style="color: ${secondaryColor}; text-decoration: none;">${safePhone}</a></td>
       </tr>` : '';
 
   const mobileRowHtml = (showMobile && safeMobile) ? `
       <tr>
-        <td style="padding-bottom: 3px; font-family: ${currentFontStack};">
-          <strong style="color: ${accentColor}; display: inline-block; width: 16px;">M:</strong> <a href="tel:${cleanMobile}" style="color: ${secondaryColor}; text-decoration: none;">${safeMobile}</a>
-        </td>
+        <td valign="top" width="22" style="${labelCellStyle}">M:</td>
+        <td valign="top" style="${valueCellStyle}"><a href="tel:${cleanMobile}" style="color: ${secondaryColor}; text-decoration: none;">${safeMobile}</a></td>
       </tr>` : '';
 
   const emailRowHtml = safeEmail ? `
       <tr>
-        <td style="padding-bottom: 3px; font-family: ${currentFontStack};">
-          <strong style="color: ${accentColor}; display: inline-block; width: 16px;">E:</strong> <a href="mailto:${safeEmail}" style="color: ${accentColor}; text-decoration: none;">${safeEmail}</a>
-        </td>
+        <td valign="top" width="22" style="${labelCellStyle}">E:</td>
+        <td valign="top" style="${valueCellStyle}"><a href="mailto:${safeEmail}" style="color: ${accentColor}; text-decoration: none;">${safeEmail}</a></td>
       </tr>` : '';
 
   const websiteRowHtml = safeWebsite ? `
       <tr>
-        <td style="padding-bottom: 3px; font-family: ${currentFontStack};">
-          <strong style="color: ${accentColor}; display: inline-block; width: 16px;">W:</strong> <a href="${safeWebsite}" target="_blank" style="color: ${accentColor}; text-decoration: none;">${displayWebsite}</a>
-        </td>
+        <td valign="top" width="22" style="${labelCellStyle}">W:</td>
+        <td valign="top" style="${valueCellStyle}"><a href="${safeWebsite}" target="_blank" style="color: ${accentColor}; text-decoration: none;">${displayWebsite}</a></td>
       </tr>` : '';
+
+  // Unlinked <a> wrapper suppresses Gmail & macOS automatic blue Google Maps linking
+  const safeAddressStyled = safeAddress
+    ? `<a style="color: ${secondaryColor}; text-decoration: none; cursor: default;">${safeAddress}</a>`
+    : '';
 
   const addressRowHtml = (showAddress && safeAddress) ? `
       <tr>
-        <td style="padding-bottom: 3px; font-family: ${currentFontStack}; color: ${secondaryColor};">
-          <strong style="color: ${accentColor}; display: inline-block; width: 16px;">A:</strong> ${safeAddress}
-        </td>
+        <td valign="top" width="22" style="${labelCellStyle}">A:</td>
+        <td valign="top" style="${valueCellStyle}">${safeAddressStyled}</td>
       </tr>` : '';
 
   const hasAnyContact = phoneRowHtml || mobileRowHtml || emailRowHtml || websiteRowHtml || addressRowHtml;
-  const contactDetailsHtml = `
+
+  const buildContactDetailsHtml = (topMargin = 10) => `
     ${hasAnyContact ? `
-    <table cellpadding="0" cellspacing="0" border="0" style="margin-top: 10px; font-size: ${contactSize}px; color: ${secondaryColor}; font-family: ${currentFontStack}; border-collapse: collapse;">
+    <table cellpadding="0" cellspacing="0" border="0" style="margin-top: ${topMargin}px; font-size: ${contactSize}px; color: ${secondaryColor}; font-family: ${currentFontStack}; border-collapse: collapse;">
       ${phoneRowHtml}
       ${mobileRowHtml}
       ${emailRowHtml}
@@ -278,18 +298,21 @@ export const generateHTML = (data) => {
     ${socialIconsHtml}
   `;
 
+  const contactDetailsHtml = buildContactDetailsHtml(10);
+  const gridContactDetailsHtml = buildContactDetailsHtml(0);
+
   // --- IDENTITY LOGIC ---
   const titleAndDept = [safeTitle, safeDept].filter(Boolean).join(` <span style="color: ${accentColor}; font-weight: bold;">|</span> `);
   const titleRowHtml = titleAndDept ? `<tr><td style="font-size: ${titleSize}px; font-weight: 500; color: ${secondaryColor}; font-family: ${currentFontStack}; padding-top: 2px;">${titleAndDept}</td></tr>` : '';
   const compRowHtml = safeCompany ? `<tr><td style="font-size: ${contactSize}px; font-weight: 600; color: ${accentColor}; font-family: ${currentFontStack}; padding-top: 1px;">${safeCompany}</td></tr>` : '';
   const compDivHtml = safeCompany ? `<div style="font-size: ${contactSize}px; font-weight: 600; color: ${accentColor}; padding-top: 2px;">${safeCompany}</div>` : '';
-  const compGridHtml = safeCompany ? `<div style="font-size: ${baseSize}px; font-weight: 600; color: ${primaryColor}; margin-top: 2px;">${safeCompany}</div>` : '';
+  const compGridHtml = safeCompany ? `<div style="font-size: ${baseSize}px; font-weight: 600; color: ${primaryColor}; margin-top: 4px;">${safeCompany}</div>` : '';
   const compCleanHtml = safeCompany ? (titleAndDept ? ` &bull; ${safeCompany}` : safeCompany) : '';
 
   // --- OUTLOOK CONDITIONAL STRINGS ---
-  const outlookSplitStart = (isOutlook && logoHtml) ? `<!--[if mso]><table role="presentation" border="0" cellspacing="0" cellpadding="0" width="520"><tr><td width="${Number(logoWidth) + 18}" valign="top"><![endif]-->` : '';
+  const outlookSplitStart = (isOutlook && logoHtml) ? `<!--[if mso]><table role="presentation" border="0" cellspacing="0" cellpadding="0" width="540"><tr><td width="${Number(logoWidth) + 18}" valign="top"><![endif]-->` : '';
   const outlookSplitMiddle = (isOutlook && logoHtml) ? `<!--[if mso]></td><td width="2" valign="top" bgcolor="${primaryColor}"><![endif]-->` : '';
-  const outlookSplitEndCol = (isOutlook && logoHtml) ? `<!--[if mso]></td><td width="300" valign="top"><![endif]-->` : '';
+  const outlookSplitEndCol = (isOutlook && logoHtml) ? `<!--[if mso]></td><td width="320" valign="top"><![endif]-->` : '';
   const outlookSplitEndTable = (isOutlook && logoHtml) ? `<!--[if mso]></td></tr></table><![endif]-->` : '';
 
   let layoutHtml = '';
@@ -329,7 +352,7 @@ export const generateHTML = (data) => {
     if (showMobile && safeMobile) jsonFields.push(`&nbsp;&nbsp;"mobile": "${safeMobile}"`);
     if (safeEmail) jsonFields.push(`&nbsp;&nbsp;"email": "<a href="mailto:${safeEmail}" style="color: #60a5fa; text-decoration: none;">${safeEmail}</a>"`);
     if (safeWebsite) jsonFields.push(`&nbsp;&nbsp;"web": "<a href="${safeWebsite}" target="_blank" style="color: #60a5fa; text-decoration: none;">${displayWebsite}</a>"`);
-    if (showAddress && safeAddress) jsonFields.push(`&nbsp;&nbsp;"location": "${safeAddress}"`);
+    if (showAddress && safeAddress) jsonFields.push(`&nbsp;&nbsp;"location": "<a style="color: #a5b4fc; text-decoration: none; cursor: default;">${safeAddress}</a>"`);
 
     if (activeSocials.length > 0) {
       const socialJson = activeSocials.map(s => `&quot;${s.net}&quot;: &quot;<a href="${s.url}" target="_blank" style="color: #60a5fa; text-decoration: none;">${s.url}</a>&quot;`).join(', ');
@@ -351,7 +374,7 @@ export const generateHTML = (data) => {
     }
 
     layoutHtml = `
-<table cellpadding="12" cellspacing="0" border="0" style="background-color: #0f172a; border-radius: 6px; font-family: 'Courier New', Courier, monospace; color: #cbd5e1; font-size: ${contactSize}px; border-collapse: collapse; text-align: left; width: 520px; max-width: 100%;">
+<table cellpadding="12" cellspacing="0" border="0" style="background-color: #0f172a; border-radius: 6px; font-family: 'Courier New', Courier, monospace; color: #cbd5e1; font-size: ${contactSize}px; border-collapse: collapse; text-align: left; width: 540px; max-width: 100%;">
   <tr>
     <td valign="top" style="border-bottom: 1px dashed #334155; padding-bottom: 10px;">
        <span style="color: ${accentColor}; font-weight: bold;">guest@${hostSlug}:~$</span> whoami<br/>
@@ -376,12 +399,12 @@ export const generateHTML = (data) => {
     // EXECUTIVE GRID LAYOUT
     const gridLogoRow = logoHtml ? `<tr><td colspan="2" style="padding: 16px 0 6px 0;">${logoHtml}</td></tr>` : '';
     layoutHtml = `
-<table width="480" cellpadding="0" cellspacing="0" border="0" style="width: 480px; max-width: 100%; font-family: ${currentFontStack}; font-size: ${baseSize}px; color: ${primaryColor}; border-collapse: collapse; text-align: left;">
+<table width="540" cellpadding="0" cellspacing="0" border="0" style="width: 540px; max-width: 100%; font-family: ${currentFontStack}; font-size: ${baseSize}px; color: ${primaryColor}; line-height: 1.45; border-collapse: collapse; text-align: left;">
   <tr>
     <td colspan="2">
       <table width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse;">
         <tr>
-          <td width="120" style="width: 120px; border-top: 4px solid ${accentColor}; font-size: 0; line-height: 0;">&nbsp;</td>
+          <td width="130" style="width: 130px; border-top: 4px solid ${accentColor}; font-size: 0; line-height: 0;">&nbsp;</td>
           <td style="border-top: 4px solid ${primaryColor}; font-size: 0; line-height: 0;">&nbsp;</td>
         </tr>
       </table>
@@ -389,13 +412,14 @@ export const generateHTML = (data) => {
   </tr>
   ${gridLogoRow}
   <tr>
-    <td valign="top" style="padding: 10px 28px 0 0; width: 50%;">
-      ${safeName ? `<div style="font-size: ${nameSize + 2}px; font-weight: 700; color: #1e293b; margin-bottom: 2px;">${safeName}</div>` : ''}
-      ${titleAndDept ? `<div style="font-size: ${titleSize}px; color: ${secondaryColor};">${titleAndDept}</div>` : ''}
+    <td valign="top" width="46%" style="padding: 10px 24px 0 0; width: 46%; vertical-align: top;">
+      ${safeName ? `<div style="font-size: ${nameSize + 2}px; font-weight: 700; color: #1e293b; line-height: 1.25; margin-bottom: 3px;">${safeName}</div>` : ''}
+      ${safeTitle ? `<div style="font-size: ${titleSize}px; font-weight: 500; color: ${secondaryColor}; line-height: 1.35;">${safeTitle}</div>` : ''}
+      ${safeDept ? `<div style="font-size: ${contactSize}px; color: ${secondaryColor}; line-height: 1.35; margin-top: 1px;">${safeDept}</div>` : ''}
       ${compGridHtml}
     </td>
-    <td valign="top" style="padding: 10px 0 0 0; width: 50%;">
-      ${contactDetailsHtml}
+    <td valign="top" width="54%" style="padding: 10px 0 0 0; width: 54%; vertical-align: top;">
+      ${gridContactDetailsHtml}
     </td>
   </tr>
   ${gridTagsHtml}
@@ -408,14 +432,14 @@ export const generateHTML = (data) => {
     if (showMobile && safeMobile) cleanLines.push(`<span style="color: ${accentColor}; font-weight: bold;">&gt;</span> mob &nbsp;&nbsp;&nbsp;&nbsp; <a href="tel:${cleanMobile}" style="color: ${primaryColor}; text-decoration: none;">${safeMobile}</a>`);
     if (safeEmail) cleanLines.push(`<span style="color: ${accentColor}; font-weight: bold;">&gt;</span> email &nbsp;&nbsp; <a href="mailto:${safeEmail}" style="color: ${primaryColor}; text-decoration: none;">${safeEmail}</a>`);
     if (safeWebsite) cleanLines.push(`<span style="color: ${accentColor}; font-weight: bold;">&gt;</span> web &nbsp;&nbsp;&nbsp;&nbsp; <a href="${safeWebsite}" target="_blank" style="color: ${primaryColor}; text-decoration: none;">${displayWebsite}</a>`);
-    if (showAddress && safeAddress) cleanLines.push(`<span style="color: ${accentColor}; font-weight: bold;">&gt;</span> loc &nbsp;&nbsp;&nbsp;&nbsp; ${safeAddress}`);
+    if (showAddress && safeAddress) cleanLines.push(`<span style="color: ${accentColor}; font-weight: bold;">&gt;</span> loc &nbsp;&nbsp;&nbsp;&nbsp; <a style="color: ${primaryColor}; text-decoration: none; cursor: default;">${safeAddress}</a>`);
     if (socialTerminalCleanHtml) cleanLines.push(socialTerminalCleanHtml.trim());
 
     const cleanLogoRow = logoHtml ? `<tr><td valign="top" style="padding-bottom: 12px;">${logoHtml}</td></tr>` : '';
     const cleanSubtitle = `${titleAndDept}${compCleanHtml}`;
 
     layoutHtml = `
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 520px; font-family: ${currentFontStack}; font-size: ${baseSize}px; color: ${primaryColor}; border-collapse: collapse; text-align: left;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 540px; font-family: ${currentFontStack}; font-size: ${baseSize}px; color: ${primaryColor}; border-collapse: collapse; text-align: left;">
   ${cleanLogoRow}
   <tr>
     <td valign="top">
@@ -434,7 +458,7 @@ export const generateHTML = (data) => {
   </tr>
 </table>`;
   } else if (layout === 'compact-inline') {
-    // COMPACT INLINE LAYOUT (NEW 6TH LAYOUT)
+    // COMPACT INLINE LAYOUT
     const inlineParts = [];
     if (safePhone) inlineParts.push(`<a href="tel:${cleanPhone}" style="color: ${secondaryColor}; text-decoration: none;">${safePhone}</a>`);
     if (showMobile && safeMobile) inlineParts.push(`<a href="tel:${cleanMobile}" style="color: ${secondaryColor}; text-decoration: none;">${safeMobile}</a>`);
@@ -455,7 +479,7 @@ export const generateHTML = (data) => {
       </div>
       ${titleAndDept ? `<div style="font-size: ${contactSize}px; font-weight: 500; color: ${secondaryColor}; padding-top: 2px;">${titleAndDept}</div>` : ''}
       ${inlineContactLine ? `<div style="font-size: ${contactSize}px; color: ${secondaryColor}; padding-top: 5px;">${inlineContactLine}</div>` : ''}
-      ${(showAddress && safeAddress) ? `<div style="font-size: ${tinySize}px; color: #64748b; padding-top: 2px;">${safeAddress}</div>` : ''}
+      ${(showAddress && safeAddress) ? `<div style="font-size: ${tinySize}px; color: #64748b; padding-top: 2px;"><a style="color: #64748b; text-decoration: none; cursor: default;">${safeAddress}</a></div>` : ''}
       ${socialIconsHtml}
       ${tagsHtml}
       ${ctaHtml}
@@ -501,11 +525,11 @@ ${outlookSplitEndTable}
   // Appended Modular Banner Logic
   let bannerHtml = '';
   if (bannerType === 'image' && safeBannerImgUrl) {
-    const imgTag = `<img src="${safeBannerImgUrl}" alt="Promotional Banner" style="display: block; width: 100%; max-width: 520px; height: auto; border-radius: 6px; border: 0;" />`;
+    const imgTag = `<img src="${safeBannerImgUrl}" alt="Promotional Banner" style="display: block; width: 100%; max-width: 540px; height: auto; border-radius: 6px; border: 0;" />`;
     const bannerLinkWrapper = safeBannerLinkUrl ? `<a href="${safeBannerLinkUrl}" target="_blank" style="text-decoration: none;">${imgTag}</a>` : imgTag;
 
     bannerHtml = `
-<table cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px; border-collapse: collapse; width: 100%; max-width: 520px;">
+<table cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px; border-collapse: collapse; width: 100%; max-width: 540px;">
   <tr>
     <td>
       ${bannerLinkWrapper}
@@ -514,7 +538,7 @@ ${outlookSplitEndTable}
 </table>`;
   } else if (bannerType === 'html' && safeBannerHtmlText) {
     bannerHtml = `
-<table cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px; border-collapse: collapse; width: 100%; max-width: 520px;">
+<table cellpadding="0" cellspacing="0" border="0" style="margin-top: 15px; border-collapse: collapse; width: 100%; max-width: 540px;">
   <tr>
     <td style="background-color: ${bannerBgColor}; border-radius: 6px; padding: 12px 20px; text-align: center;">
       <span style="font-family: ${currentFontStack}; font-size: ${baseSize}px; font-weight: 600; color: ${bannerTextColor}; text-decoration: none; display: inline-block;">
