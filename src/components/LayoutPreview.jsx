@@ -15,6 +15,7 @@ export default function LayoutPreview({
 }) {
   const [activeTab, setActiveTab] = useState("visual");
   const [previewBg, setPreviewBg] = useState("light");
+  const [downloaded, setDownloaded] = useState(false);
   const previewRef = useRef(null);
 
   const handleDownloadHtml = () => {
@@ -25,7 +26,9 @@ export default function LayoutPreview({
     a.download = 'SafeGuardian_Signature.html';
     a.click();
     URL.revokeObjectURL(url);
+    setDownloaded(true);
     triggerToast("HTML file downloaded.");
+    setTimeout(() => setDownloaded(false), 3000);
   };
 
   return (
@@ -96,16 +99,32 @@ export default function LayoutPreview({
             <Info className="w-4 h-4 text-[#2a2b72] flex-shrink-0" />
             <span>{clientMode === 'outlook' ? 'Includes MSO width tables to prevent column breaks in Microsoft Outlook.' : 'Standard responsive HTML table optimised for Gmail & Google Workspace.'}</span>
           </div>
-          <div className="flex items-center gap-2">
-            <button onClick={handleDownloadHtml} className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5">
-              <Download className="w-3.5 h-3.5 text-slate-500" /> Download .html
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={handleDownloadHtml}
+              className={`btn-tactile-secondary px-3.5 py-2 text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer ${downloaded ? 'is-clicked' : ''}`}
+            >
+              {downloaded ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5 opacity-75" />}
+              <span>{downloaded ? 'Downloaded!' : 'Download (HTML)'}</span>
             </button>
-            <button onClick={handleCopyCode} className="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors flex items-center gap-1.5">
-              <Code className="w-3.5 h-3.5 text-slate-500" /> Copy Raw HTML
+
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              className={`btn-tactile-secondary px-3.5 py-2 text-xs font-semibold rounded-lg flex items-center gap-1.5 cursor-pointer ${copiedCode ? 'is-clicked' : ''}`}
+            >
+              {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Code className="w-3.5 h-3.5 opacity-75" />}
+              <span>{copiedCode ? 'HTML Copied!' : 'Copy Code (HTML)'}</span>
             </button>
-            <button onClick={() => handleCopyVisual(previewRef)} className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition-all flex items-center gap-1.5">
+
+            <button
+              type="button"
+              onClick={() => handleCopyVisual(previewRef)}
+              className={`btn-tactile-primary px-4 py-2 text-xs font-bold rounded-lg flex items-center gap-1.5 cursor-pointer ${copiedVisual ? 'is-clicked' : ''}`}
+            >
               {copiedVisual ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copiedVisual ? "Copied Formatted!" : "Copy Formatted"}</span>
+              <span>{copiedVisual ? 'Signature Copied!' : 'Copy Signature'}</span>
             </button>
           </div>
         </div>
