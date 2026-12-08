@@ -1,0 +1,227 @@
+/* =========================================================
+   SafeGuardian 4-Layer Tactile Button System
+   Box-shadow stack order:
+   1. Top Light     (inset top edge highlight)
+   2. Bottom Shade  (inset bottom edge depth)
+   3. Contact       (tight dark grounding shadow)
+   4. Ambient Glow  (soft coloured halo)
+   ========================================================= */
+
+.btn-tactile-primary,
+.btn-tactile-secondary,
+.btn-tactile-header,
+.btn-tactile-modal {
+  position: relative;
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 180ms ease,
+              background 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease;
+  will-change: transform, box-shadow;
+}
+
+/* 1. PRIMARY EXPORT BUTTON: Emerald Green -> SafeGuardian Orange on Click */
+.btn-tactile-primary {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  border: 1px solid #047857;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.22),
+    0 1px 2px 0 rgba(15, 23, 42, 0.22),
+    0 6px 14px -3px rgba(5, 150, 105, 0.42);
+}
+
+.btn-tactile-primary:hover {
+  background: linear-gradient(180deg, #12c48a 0%, #059e6e 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.22),
+    0 2px 4px 0 rgba(15, 23, 42, 0.24),
+    0 10px 20px -3px rgba(5, 150, 105, 0.52);
+}
+
+.btn-tactile-primary:active {
+  background: linear-gradient(180deg, #047857 0%, #065f46 100%);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px 0 rgba(0, 0, 0, 0.28),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.12),
+    0 1px 1px 0 rgba(15, 23, 42, 0.18),
+    0 2px 6px -2px rgba(5, 150, 105, 0.35);
+}
+
+.btn-tactile-primary.is-clicked,
+.btn-tactile-primary.is-clicked:hover {
+  background: linear-gradient(180deg, #f06536 0%, #e85626 100%);
+  border-color: #c94418;
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.22),
+    0 1px 2px 0 rgba(15, 23, 42, 0.24),
+    0 8px 18px -2px rgba(232, 86, 38, 0.52);
+}
+
+.btn-tactile-primary:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.22),
+    0 0 0 3px rgba(232, 86, 38, 0.35),
+    0 6px 14px -3px rgba(5, 150, 105, 0.42);
+}
+
+/* 2. SECONDARY EXPORT BUTTONS: Download (HTML) & Copy Code (HTML) */
+.btn-tactile-secondary {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    inset 0 1px 0 0 #ffffff,
+    inset 0 -2px 0 0 rgba(15, 23, 42, 0.08),
+    0 1px 2px 0 rgba(15, 23, 42, 0.09),
+    0 4px 10px -2px rgba(42, 43, 114, 0.10);
+}
+
+.btn-tactile-secondary:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  color: #2a2b72;
+  border-color: rgba(42, 43, 114, 0.42);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 #ffffff,
+    inset 0 -2px 0 0 rgba(42, 43, 114, 0.12),
+    0 2px 4px 0 rgba(15, 23, 42, 0.12),
+    0 8px 16px -3px rgba(42, 43, 114, 0.18);
+}
+
+.btn-tactile-secondary:active {
+  background: #f1f5f9;
+  color: #1e1e52;
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 3px 0 rgba(15, 23, 42, 0.14),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.60),
+    0 1px 1px 0 rgba(15, 23, 42, 0.08),
+    0 2px 5px -2px rgba(42, 43, 114, 0.10);
+}
+
+.btn-tactile-secondary.is-clicked,
+.btn-tactile-secondary.is-clicked:hover {
+  background: linear-gradient(180deg, #fff5f2 0%, #ffece6 100%);
+  color: #c94418;
+  border-color: rgba(232, 86, 38, 0.55);
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.90),
+    inset 0 -2px 0 0 rgba(232, 86, 38, 0.14),
+    0 1px 2px 0 rgba(15, 23, 42, 0.10),
+    0 6px 14px -2px rgba(232, 86, 38, 0.25);
+}
+
+.btn-tactile-secondary:focus-visible {
+  outline: none;
+  border-color: #2a2b72;
+  box-shadow:
+    inset 0 1px 0 0 #ffffff,
+    inset 0 -2px 0 0 rgba(15, 23, 42, 0.08),
+    0 0 0 3px rgba(42, 43, 114, 0.22),
+    0 4px 10px -2px rgba(42, 43, 114, 0.12);
+}
+
+/* 3. HEADER BUTTONS: User Guide & Reset (on #2a2b72 Navy header) */
+.btn-tactile-header {
+  background: linear-gradient(180deg, #38398f 0%, #242566 100%);
+  color: #ffffff;
+  border: 1px solid #4c4db5;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.34),
+    0 1px 2px 0 rgba(10, 10, 35, 0.45),
+    0 5px 12px -2px rgba(15, 16, 52, 0.55);
+}
+
+.btn-tactile-header:hover {
+  background: linear-gradient(180deg, #4344a8 0%, #2f3080 100%);
+  border-color: #6364cc;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.34),
+    0 2px 4px 0 rgba(10, 10, 35, 0.50),
+    0 8px 16px -2px rgba(232, 86, 38, 0.28);
+}
+
+.btn-tactile-header:active {
+  background: linear-gradient(180deg, #1f2057 0%, #191a47 100%);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px 0 rgba(0, 0, 0, 0.42),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.10),
+    0 1px 1px 0 rgba(10, 10, 35, 0.35),
+    0 2px 5px -2px rgba(10, 10, 35, 0.40);
+}
+
+.btn-tactile-header.is-clicked,
+.btn-tactile-header.is-clicked:hover {
+  background: linear-gradient(180deg, #f06536 0%, #e85626 100%);
+  border-color: #ff8c66;
+  transform: translateY(0);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.25),
+    0 1px 2px 0 rgba(10, 10, 35, 0.45),
+    0 6px 16px -2px rgba(232, 86, 38, 0.48);
+}
+
+.btn-tactile-header:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.34),
+    0 0 0 2px #e85626,
+    0 5px 12px -2px rgba(15, 16, 52, 0.55);
+}
+
+/* 4. MODAL BUTTON: "Got it" (SafeGuardian Navy) */
+.btn-tactile-modal {
+  background: linear-gradient(180deg, #36378c 0%, #2a2b72 100%);
+  color: #ffffff;
+  border: 1px solid #1e1e52;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px 0 rgba(15, 23, 42, 0.25),
+    0 6px 14px -3px rgba(42, 43, 114, 0.42);
+}
+
+.btn-tactile-modal:hover {
+  background: linear-gradient(180deg, #3f40a3 0%, #242566 100%);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.28),
+    0 2px 4px 0 rgba(15, 23, 42, 0.28),
+    0 10px 20px -3px rgba(42, 43, 114, 0.50);
+}
+
+.btn-tactile-modal:active {
+  background: linear-gradient(180deg, #1e1e52 0%, #171740 100%);
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px 0 rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.10),
+    0 1px 1px 0 rgba(15, 23, 42, 0.20),
+    0 2px 6px -2px rgba(42, 43, 114, 0.32);
+}
+
+.btn-tactile-modal:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.28),
+    0 0 0 3px rgba(42, 43, 114, 0.35),
+    0 6px 14px -3px rgba(42, 43, 114, 0.42);
+}
