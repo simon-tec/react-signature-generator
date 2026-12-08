@@ -32,7 +32,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -61,7 +61,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close user guide"
-            className="p-1.5 rounded-lg text-[#a0a1d6] hover:text-white hover:bg-[#4041a6] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e85626]"
+            className="btn-tactile-header p-1.5 rounded-lg cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -78,7 +78,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 transition-all whitespace-nowrap focus-visible:outline-none ${
+                className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold rounded-t-lg border-b-2 transition-all whitespace-nowrap focus-visible:outline-none cursor-pointer ${
                   isActive
                     ? 'border-[#e85626] text-[#2a2b72] bg-white'
                     : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/70'
@@ -126,7 +126,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
                 <div>
                   <h3 className="text-xs font-bold text-slate-900 mb-1">Copy & Paste into Your Email Client</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Click <strong>Copy Formatted</strong> below the preview, then follow the step-by-step tabs in the <strong>Signature Installation Guides</strong> card for Outlook, Gmail, or Apple Mail.
+                    Click <strong>Copy Signature</strong> below the preview, then follow the step-by-step tabs in the <strong>Signature Installation Guides</strong> card for Outlook, Gmail, or Apple Mail.
                   </p>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
                   <div className="flex items-center gap-1.5 text-emerald-700 font-bold text-xs mb-1.5">
-                    <Copy className="w-3.5 h-3.5" /> Copy Formatted (Recommended)
+                    <Copy className="w-3.5 h-3.5" /> Copy Signature (Recommended)
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Best for 90% of users. Copies the rendered signature directly to your clipboard so you can press <strong>Ctrl+V / Cmd+V</strong> inside Gmail, New Outlook, or Apple Mail.
@@ -176,7 +176,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                   <div className="flex items-center gap-1.5 text-[#2a2b72] font-bold text-xs mb-1.5">
-                    <Code className="w-3.5 h-3.5" /> Raw HTML / Download .html
+                    <Code className="w-3.5 h-3.5" /> Copy Code / Download (HTML)
                   </div>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     Best for IT admins, central signature deployment tools (Exclaimer, CodeTwo, Microsoft 365 transport rules), or manual Apple Mail <code className="font-mono text-[11px]">.mailsignature</code> files.
@@ -234,7 +234,7 @@ export default function UserGuideModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#2a2b72] hover:bg-[#1e1e52] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a2b72]/40"
+            className="btn-tactile-modal px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer"
           >
             Got it
           </button>
