@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, RotateCcw, CheckCircle2, BookOpen } from 'lucide-react';
+import { Shield, RotateCcw, CheckCircle2, BookOpen, Check } from 'lucide-react';
 import { generateHTML, LOGO_URL } from './utils/signatureGenerator';
 import FormControls from './components/FormControls';
 import LayoutPreview from './components/LayoutPreview';
@@ -66,6 +66,7 @@ export default function App() {
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [copiedVisual, setCopiedVisual] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [justReset, setJustReset] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
 
@@ -98,7 +99,7 @@ export default function App() {
         sel.removeAllRanges();
       }
       setCopiedVisual(true);
-      triggerToast("Formatted Signature copied! Ready to paste into Gmail or Outlook.");
+      triggerToast("Signature copied! Ready to paste into Gmail or Outlook.");
       setTimeout(() => setCopiedVisual(false), 3000);
     } catch (err) {
       triggerToast("Copy failed. Try copying the HTML code instead.");
@@ -108,13 +109,15 @@ export default function App() {
   const handleCopyCode = () => {
     navigator.clipboard.writeText(currentHtml);
     setCopiedCode(true);
-    triggerToast("Raw HTML code copied to clipboard.");
+    triggerToast("HTML code copied to clipboard.");
     setTimeout(() => setCopiedCode(false), 3000);
   };
 
   const handleReset = () => {
     setConfig(DEFAULT_CONFIG);
+    setJustReset(true);
     triggerToast("Form reset to default parameters.");
+    setTimeout(() => setJustReset(false), 2000);
   };
 
   return (
@@ -149,17 +152,18 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsGuideOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white border border-[#4041a6] rounded-lg hover:bg-[#4041a6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e85626] transition-colors"
+              className={`btn-tactile-header inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${isGuideOpen ? 'is-clicked' : ''}`}
             >
-              <BookOpen className="w-3.5 h-3.5 text-[#ff8c66]" />
+              <BookOpen className={`w-3.5 h-3.5 ${isGuideOpen ? 'text-white' : 'text-[#ff8c66]'}`} />
               <span>User Guide</span>
             </button>
             <button
               type="button"
               onClick={handleReset}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white border border-[#4041a6] rounded-lg hover:bg-[#4041a6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e85626] transition-colors"
+              className={`btn-tactile-header hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg cursor-pointer ${justReset ? 'is-clicked' : ''}`}
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Reset
+              {justReset ? <Check className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
+              <span>{justReset ? 'Reset!' : 'Reset'}</span>
             </button>
           </div>
         </div>
